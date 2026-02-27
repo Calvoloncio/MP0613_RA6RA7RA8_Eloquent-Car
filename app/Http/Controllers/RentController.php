@@ -100,15 +100,32 @@ class RentController extends Controller
     /**
      * Remove the specified resource from storage.
      */
+    // public function destroy(string $id)
+    // {
+
+    //     if (Auth::guard('admin')->check()) {
+    //         $rent = Rent::findOrFail($id);
+    //         $rent->delete();
+    //         return redirect()->route('admin.rent.index')->with('success', 'The rental has been deleted successfully.');
+    //     } else {
+    //         return redirect()->route('rent.index');
+    //     }
+    // }
+
+  
     public function destroy(string $id)
     {
+        $rent = Rent::findOrFail($id);
+        $car = $rent->car;
 
         if (Auth::guard('admin')->check()) {
-            $rent = Rent::findOrFail($id);
             $rent->delete();
             return redirect()->route('admin.rent.index')->with('success', 'The rental has been deleted successfully.');
-        } else {
-            return redirect()->route('rent.index');
+        } else {    
+            $car->available = true;
+            $car->save();
+            $rent->delete();
+            return redirect()->route('rent.index')->with('success', 'You have successfully returned the car.');
         }
     }
 }
